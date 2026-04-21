@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Артем & Екатерина | Свадебное приглашение</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f5f0eb 0%, #e8dfd5 100%);
+            color: #4a4a4a;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23d4a574" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '🌸';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .hero::after {
+            content: '🌿';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .couple-names {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3em;
+            color: #6b5b4f;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        .ampersand {
+            font-size: 0.6em;
+            color: #d4a574;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .date-block {
+            background: white;
+            border: 2px solid #d4a574;
+            display: inline-block;
+            padding: 20px 40px;
+            margin: 30px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .date-block .day {
+            font-size: 3em;
+            font-weight: 600;
+            color: #6b5b4f;
+            display: block;
+        }
+
+        .date-block .month {
+            font-size: 1.2em;
+            color: #d4a574;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .date-block .year {
+            font-size: 1.5em;
+            color: #6b5b4f;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .time {
+            font-size: 1.3em;
+            color: #8b7355;
+            margin-top: 15px;
+        }
+
+        /* Couple Photos */
+        .couple-photos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            padding: 40px 20px;
+            background: #faf8f5;
+        }
+
+        .photo-frame {
+            text-align: center;
+        }
+
+        .photo-frame img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #d4a574;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .photo-frame .name {
+            margin-top: 15px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5em;
+            color: #6b5b4f;
+            font-style: italic;
+        }
+
+        .heart {
+            font-size: 2em;
+            color: #d4a574;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Countdown */
+        .countdown {
+            background: #6b5b4f;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .countdown-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .countdown-timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 20px;
+            border-radius: 10px;
+            min-width: 80px;
+        }
+
+        .countdown-value {
+            font-size: 2em;
+            font-weight: 600;
+            display: block;
+        }
+
+        .countdown-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        /* Sections */
+        .section {
+            padding: 50px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2em;
+            color: #6b5b4f;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 2px;
+            background: #d4a574;
+            margin: 15px auto;
+        }
+
+        .info-text {
+            text-align: center;
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .location-block {
+            background: #faf8f5;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #d4a574;
+        }
+
+        .location-title {
+            font-weight: 600;
+            color: #6b5b4f;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .location-address {
+            color: #8b7355;
+            margin: 5px 0;
+        }
+
+        /* Form */
+        .form-section {
+            background: #faf8f5;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3em;
+            color: #6b5b4f;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .radio-label:hover {
+            border-color: #d4a574;
+            transform: translateX(5px);
+        }
+
+        .radio-label input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            accent-color: #d4a574;
+        }
+
+        .radio-label.selected {
+            background: #f0e6dc;
+            border-color: #d4a574;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #d4a574 0%, #b8956a 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 20px rgba(212, 165, 116, 0.4);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 165, 116, 0.5);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Statistics */
+        .stats-section {
+            background: #6b5b4f;
+            color: white;
+            padding: 50px 30px;
+        }
+
+        .stats-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-title {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-bar {
+            background: rgba(255,255,255,0.2);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 5px 0;
+            position: relative;
+        }
+
+        .stat-fill {
+            background: linear-gradient(90deg, #d4a574, #e6c9a8);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding-left: 15px;
+            color: white;
+            font-weight: 600;
+            transition: width 1s ease;
+            font-size: 0.9em;
+        }
+
+        .stat-label {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85em;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Gifts & Notes */
+        .gift-note {
+            background: #fff9f0;
+            border: 2px dashed #d4a574;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .gift-note h3 {
+            font-family: 'Cormorant Garamond', serif;
+            color: #6b5b4f;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .note-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #d4a574;
+        }
+
+        .note-title {
+            font-weight: 600;
+            color: #6b5b4f;
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            background: #4a4a4a;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.2em;
+        }
+
+        .hashtag {
+            margin-top: 15px;
+            font-family: 'Montserrat', sans-serif;
+            font-style: normal;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background: #4CAF50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .couple-names {
+                font-size: 2.2em;
+            }
+            
+            .date-block .day {
+                font-size: 2.5em;
+            }
+            
+            .couple-photos {
+                flex-direction: column;
+            }
+            
+            .photo-frame img {
+                width: 120px;
+                height: 120px;
+            }
+
+            .countdown-item {
+                min-width: 70px;
+                padding: 10px 15px;
+            }
+
+            .countdown-value {
+                font-size: 1.5em;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div style="font-size: 1.2em; color: #8b7355; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px;">
+                Вас приглашают на свадьбу
+            </div>
+            <h1 class="couple-names">
+                Артем<br>
+                <span class="ampersand">&</span>
+                Екатерина
+            </h1>
+            <div class="date-block">
+                <span class="day">17</span>
+                <span class="month">Июля</span>
+                <span class="year">2026</span>
+            </div>
+            <div class="time">🕐 16:30</div>
+        </section>
+
+        <!-- Couple Photos -->
+        <section class="couple-photos">
+            <div class="photo-frame">
+                <img src="https://upload.wikimedia.org/wikipedia/en/3/37/Belle_Disney.png" alt="Екатерина">
+                <div class="name">Екатерина</div>
+            </div>
+            <div class="heart">💕</div>
+            <div class="photo-frame">
+                <img src="https://upload.wikimedia.org/wikipedia/en/e/ec/Beast_Disney.png" alt="Артем">
+                <div class="name">Артем</div>
+            </div>
+        </section>
+
+        <!-- Countdown -->
+        <section class="countdown">
+            <div class="countdown-title">До нашего счастливого дня</div>
+            <div class="countdown-timer" id="countdown">
+                <div class="countdown-item">
+                    <span class="countdown-value" id="days">0</span>
+                    <span class="countdown-label">дней</span>
+                </div>
+                <div class="countdown-item">
+                    <span class="countdown-value" id="hours">0</span>
+                    <span class="countdown-label">часов</span>
+                </div>
+                <div class="countdown-item">
+                    <span class="countdown-value" id="minutes">0</span>
+                    <span class="countdown-label">минут</span>
+                </div>
+                <div class="countdown-item">
+                    <span class="countdown-value" id="seconds">0</span>
+                    <span class="countdown-label">секунд</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Invitation Details -->
+        <section class="section">
+            <h2 class="section-title">Дорогие гости!</h2>
+            <p class="info-text">
+                Мы рады сообщить Вам, что 17.07.2026 состоится самое главное торжество в нашей жизни - день нашей свадьбы!<br><br>
+                Приглашаем Вас разделить с нами радость этого незабываемого дня.
+            </p>
+
+            <div class="location-block">
+                <div class="location-title">📍 Регистрация брака</div>
+                <div class="location-address">Дворец бракосочетания</div>
+                <div class="location-address">ул. Советская, 47А</div>
+                <div class="location-address">16:30</div>
+            </div>
+
+            <div class="location-block">
+                <div class="location-title">🥂 Банкет</div>
+                <div class="location-address">Банкетный зал "Шампань"</div>
+                <div class="location-address">ул. Победы, 26</div>
+            </div>
+
+            <p class="info-text" style="margin-top: 20px;">
+                <strong>Сбор гостей в 16:00</strong><br>
+                Дворец бракосочетания
+            </p>
+        </section>
+
+        <!-- Gifts & Notes -->
+        <section class="section">
+            <div class="gift-note">
+                <h3>🎁 Пожелания по подаркам</h3>
+                <p>Ваше присутствие в день нашей свадьбы - самый значимый подарок для нас!</p>
+                <p style="margin-top: 15px;">Если Вы желаете нас поздравить, будем благодарны денежным подаркам и обещаем найти им лучшее применение!</p>
+            </div>
+
+            <div class="note-item">
+                <div class="note-title">📝 Примечание</div>
+                <p>Будем благодарны, если вы воздержитесь от криков "Горько" на празднике, ведь поцелуй - это знак выражения чувств, он не может быть по заказу.</p>
+            </div>
+
+            <div class="note-item">
+                <div class="note-title">📸 Фото</div>
+                <p>Опубликуйте фото дня нашей свадьбы в соц.сетях с хештегом <strong>#ArtemEkaterina2026</strong></p>
+            </div>
+        </section>
+
+        <!-- RSVP Form -->
+        <section class="section form-section">
+            <h2 class="section-title">Подтвердите присутствие</h2>
+            <p class="info-text">Пожалуйста, заполните форму до <strong>01.06.2026</strong></p>
+
+            <div id="successMessage" class="success-message">
+                ✅ Спасибо! Ваш ответ успешно сохранен!
+            </div>
+
+            <form id="rsvpForm">
+                <div class="form-group">
+                    <label class="form-label">🍽️ Предпочтения в еде</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="food" value="no_restrictions" required>
+                            <span>Нет ограничений</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="food" value="no_meat">
+                            <span>Не ем мясо</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="food" value="no_fish">
+                            <span>Не ем рыбу</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="food" value="vegetarian">
+                            <span>Вегетарианец</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🥂 Предпочтения по алкоголю</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="alcohol" value="red_wine" required>
+                            <span>Красное вино</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="alcohol" value="white_wine">
+                            <span>Белое вино</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="alcohol" value="champagne">
+                            <span>Шампанское</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="alcohol" value="whiskey">
+                            <span>Виски/Коньяк</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="alcohol" value="vodka">
+                            <span>Водка</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="alcohol" value="none">
+                            <span>Не буду пить алкоголь</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">👶 Будет ли с вами ребенок?</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="child" value="yes" required>
+                            <span>Да</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="child" value="no">
+                            <span>Нет</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Отправить ответ
+                </button>
+            </form>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-section">
+            <h2 class="stats-title">📊 Статистика ответов</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-title">Питание</div>
+                    <div id="foodStats">Загрузка...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Алкоголь</div>
+                    <div id="alcoholStats">Загрузка...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Дети</div>
+                    <div id="childStats">Загрузка...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Ждем Вас на нашей свадьбе!<br>
+            <span style="font-size: 0.8em; opacity: 0.8;">17.07.2026</span>
+            <div class="hashtag">#ArtemEkaterina2026</div>
+        </footer>
+    </div>
+
+    <script>
+        // Firebase Configuration - ЗАМЕНИТЕ НА СВОИ ДАННЫЕ!
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Countdown Timer
+        function updateCountdown() {
+            const weddingDate = new Date('July 17, 2026 16:30:00').getTime();
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Radio button selection styling
+        document.querySelectorAll('.radio-label input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const name = this.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.closest('.radio-label').classList.remove('selected');
+                });
+                this.closest('.radio-label').classList.add('selected');
+            });
+        });
+
+        // Form Submission
+        document.getElementById('rsvpForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Отправка...';
+            btn.disabled = true;
+
+            const formData = {
+                food: document.querySelector('input[name="food"]:checked').value,
+                alcohol: document.querySelector('input[name="alcohol"]:checked').value,
+                child: document.querySelector('input[name="child"]:checked').value,
+                timestamp: Date.now()
+            };
+
+            try {
+                await database.ref('responses').push(formData);
+                
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('rsvpForm').reset();
+                document.querySelectorAll('.radio-label').forEach(label => {
+                    label.classList.remove('selected');
+                });
+                
+                setTimeout(() => {
+                    document.getElementById('successMessage').style.display = 'none';
+                }, 5000);
+                
+            } catch (error) {
+                alert('Ошибка отправки. Попробуйте позже.');
+                console.error(error);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Statistics Update
+        const foodLabels = {
+            'no_restrictions': 'Без ограничений',
+            'no_meat': 'Без мяса',
+            'no_fish': 'Без рыбы',
+            'vegetarian': 'Вегетарианцы'
+        };
+
+        const alcoholLabels = {
+            'red_wine': 'Красное вино',
+            'white_wine': 'Белое вино',
+            'champagne': 'Шампанское',
+            'whiskey': 'Виски/Коньяк',
+            'vodka': 'Водка',
+            'none': 'Без алкоголя'
+        };
+
+        function updateStats() {
+            database.ref('responses').once('value').then(snapshot => {
+                const data = snapshot.val() || {};
+                const responses = Object.values(data);
+                const total = responses.length;
+
+                if (total === 0) {
+                    document.getElementById('foodStats').innerHTML = '<p style="opacity: 0.7;">Пока нет ответов</p>';
+                    document.getElementById('alcoholStats').innerHTML = '<p style="opacity: 0.7;">Пока нет ответов</p>';
+                    document.getElementById('childStats').innerHTML = '<p style="opacity: 0.7;">Пока нет ответов</p>';
+                    return;
+                }
+
+                // Food stats
+                const foodCounts = {};
+                responses.forEach(r => {
+                    foodCounts[r.food] = (foodCounts[r.food] || 0) + 1;
+                });
+                
+                let foodHTML = '';
+                Object.entries(foodCounts).forEach(([key, count]) => {
+                    const percent = (count / total * 100).toFixed(0);
+                    foodHTML += `
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: ${percent}%">
+                                ${foodLabels[key] || key} - ${count}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('foodStats').innerHTML = foodHTML;
+
+                // Alcohol stats
+                const alcoholCounts = {};
+                responses.forEach(r => {
+                    alcoholCounts[r.alcohol] = (alcoholCounts[r.alcohol] || 0) + 1;
+                });
+                
+                let alcoholHTML = '';
+                Object.entries(alcoholCounts).forEach(([key, count]) => {
+                    const percent = (count / total * 100).toFixed(0);
+                    alcoholHTML += `
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: ${percent}%">
+                                ${alcoholLabels[key] || key} - ${count}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('alcoholStats').innerHTML = alcoholHTML;
+
+                // Child stats
+                const childCounts = {};
+                responses.forEach(r => {
+                    childCounts[r.child] = (childCounts[r.child] || 0) + 1;
+                });
+                
+                let childHTML = '';
+                Object.entries(childCounts).forEach(([key, count]) => {
+                    const percent = (count / total * 100).toFixed(0);
+                    const label = key === 'yes' ? 'С детьми' : 'Без детей';
+                    childHTML += `
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: ${percent}%">
+                                ${label} - ${count}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('childStats').innerHTML = childHTML;
+            });
+        }
+
+        // Update stats every 10 seconds
+        updateStats();
+        setInterval(updateStats, 10000);
+    </script>
+</body>
+</html>
